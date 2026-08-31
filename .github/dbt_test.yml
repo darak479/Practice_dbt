@@ -1,0 +1,43 @@
+name: dbt test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  run-dbt-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dbt
+        run: pip install dbt-databricks
+
+      - name: Create profiles.yml
+        run: |
+          mkdir -p ~/.dbt
+          cat <<EOF > ~/.dbt/profiles.yml
+          my_cnh_practice_project:
+            target: dev
+            outputs:
+              dev:
+                type: databricks
+                catalog: ${{ secrets.DATABRICKS_CATALOG }}
+                schema: dbt_dev
+                host: ${{ secrets.DATABRICKS_HOST }}
+                http_path: ${{ secrets.DATABRICKS_HTTP_PATH }}
+                token: ${{ secrets.DATABRICKS_TOKEN }}
+                threads: 4
+          EOF
+
+      - name: Run dbt tests
+        run: |
+          cd my_cnh_practice_project
+          dbt run
+          dbt test
