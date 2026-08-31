@@ -38,6 +38,5 @@ jobs:
 
       - name: Run dbt tests
         run: |
-          cd my_cnh_practice_project
           dbt run
           dbt test
